@@ -49,7 +49,7 @@ var CONFIG = {
 
   // Tag added to every mirrored/auto-blocked event so 2GcalSync
   // can find and update them on the next run (don't change this)
-  2GCALSYNC_TAG: "[2GcalSync]",
+  GCALSYNC_TAG: "[2GcalSync]",
 
   // ── Focus / deep work blocks ──
   FOCUS_BLOCKS_ENABLED: true,
@@ -202,7 +202,7 @@ function cleanOldMirrors(primaryCal, secondaryCal, start, end) {
     if (!cal) return;
     var events = cal.getEvents(start, end);
     events.forEach(function(ev) {
-      if (ev.getDescription && ev.getDescription().indexOf(CONFIG.2GCALSYNC_TAG) >= 0) {
+      if (ev.getDescription && ev.getDescription().indexOf(CONFIG.GCALSYNC_TAG) >= 0) {
         ev.deleteEvent();
         count++;
       }
@@ -225,7 +225,7 @@ function getFilteredEvents(cal, start, end) {
     // Skip tentative
     if (CONFIG.SKIP_TENTATIVE_EVENTS && ev.getMyStatus() === CalendarApp.GuestStatus.MAYBE) return false;
     // Skip events we created (avoid infinite mirroring)
-    if (ev.getDescription && ev.getDescription().indexOf(CONFIG.2GCALSYNC_TAG) >= 0) return false;
+    if (ev.getDescription && ev.getDescription().indexOf(CONFIG.GCALSYNC_TAG) >= 0) return false;
     return true;
   });
 }
@@ -238,7 +238,7 @@ function mirrorEvents(events, targetCal, direction) {
   var count = 0;
   events.forEach(function(ev) {
     var title = CONFIG.MIRROR_BUSY_ONLY ? "📅 Busy" : (ev.getTitle() || "Busy");
-    var desc  = CONFIG.2GCALSYNC_TAG + "\nAuto-mirrored (" + direction + ") by 2GcalSync";
+    var desc  = CONFIG.GCALSYNC_TAG + "\nAuto-mirrored (" + direction + ") by 2GcalSync";
     if (CONFIG.INCLUDE_DESCRIPTION && ev.getDescription()) {
       desc += "\n\n" + ev.getDescription();
     }
@@ -284,7 +284,7 @@ function createFocusBlock(day, allEvents, primaryCal, secondaryCal) {
     if (!slotFound) return 0;
   }
 
-  var desc = CONFIG.2GCALSYNC_TAG + "\nAuto-scheduled focus time by 2GcalSync";
+  var desc = CONFIG.GCALSYNC_TAG + "\nAuto-scheduled focus time by 2GcalSync";
   if (CONFIG.FOCUS_ON_PRIMARY && primaryCal) {
     var ev = primaryCal.createEvent(CONFIG.FOCUS_LABEL, start, end, { description: desc });
     ev.setTransparency(CalendarApp.EventTransparency.OPAQUE);
@@ -305,7 +305,7 @@ function createLunchBlock(day, cal) {
   if (!cal || isSkippedDay(day)) return 0;
   var start = setTime(day, CONFIG.LUNCH_START_HOUR, CONFIG.LUNCH_START_MINUTE);
   var end   = setTime(day, CONFIG.LUNCH_END_HOUR,   CONFIG.LUNCH_END_MINUTE);
-  var desc  = CONFIG.2GCALSYNC_TAG + "\nAuto-scheduled lunch block by 2GcalSync";
+  var desc  = CONFIG.GCALSYNC_TAG + "\nAuto-scheduled lunch block by 2GcalSync";
   var ev = cal.createEvent(CONFIG.LUNCH_LABEL, start, end, { description: desc });
   ev.setTransparency(CalendarApp.EventTransparency.OPAQUE);
   return 1;
@@ -321,7 +321,7 @@ function createCommuteBlock(day, cal, ampm) {
   var label     = ampm === "am" ? CONFIG.COMMUTE_AM_LABEL    : CONFIG.COMMUTE_PM_LABEL;
   var start = setTime(day, startHour, 0);
   var end   = new Date(start.getTime() + duration * 60 * 1000);
-  var desc  = CONFIG.2GCALSYNC_TAG + "\nAuto-scheduled commute block by 2GcalSync";
+  var desc  = CONFIG.GCALSYNC_TAG + "\nAuto-scheduled commute block by 2GcalSync";
   var ev = cal.createEvent(label, start, end, { description: desc });
   ev.setTransparency(CalendarApp.EventTransparency.OPAQUE);
   return 1;
@@ -344,7 +344,7 @@ function createMeetingBuffers(day, events, cal) {
     // Don't create a buffer that goes past work day end
     var workEnd = setTime(day, CONFIG.WORK_DAY_END, 0);
     if (bufEnd > workEnd) return;
-    var desc = CONFIG.2GCALSYNC_TAG + "\nPost-meeting buffer by 2GcalSync";
+    var desc = CONFIG.GCALSYNC_TAG + "\nPost-meeting buffer by 2GcalSync";
     var bufEv = cal.createEvent(CONFIG.MEETING_BUFFER_LABEL, evEnd, bufEnd, { description: desc });
     bufEv.setTransparency(CalendarApp.EventTransparency.OPAQUE);
     count++;
