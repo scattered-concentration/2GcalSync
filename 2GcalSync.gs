@@ -26,18 +26,18 @@ var CONFIG = {
   // The script runs as your PRIMARY account (whichever you're
   // logged into at script.google.com). Your SECONDARY account
   // must share its calendar with the primary — see SETUP NOTE below.
-  PRIMARY_EMAIL:   "your.personal@gmail.com",   // ← change this
-  SECONDARY_EMAIL: "your.work@company.com",      // ← change this
+  PRIMARY_EMAIL:   "javier@javierleiva.com",   // ← change this
+  SECONDARY_EMAIL: "javier@campfireco.org",      // ← change this
 
   // How many days ahead to sync
   DAYS_AHEAD: 14,
 
   // ── Sync direction ──
   WORK_TO_PERSONAL: true,   // mirror work events onto personal calendar
-  PERSONAL_TO_WORK: true,   // mirror personal events onto work calendar
+  PERSONAL_TO_WORK: false,   // mirror personal events onto work calendar
 
   // ── What to copy ──
-  MIRROR_BUSY_ONLY: true,   // true = privacy-safe "Busy" blocks only
+  MIRROR_BUSY_ONLY: false,   // true = privacy-safe "Busy" blocks only
                              // false = copy actual event titles
   INCLUDE_DESCRIPTION: false,
   INCLUDE_LOCATION: false,
@@ -46,13 +46,14 @@ var CONFIG = {
   SKIP_ALL_DAY_EVENTS:  true,
   SKIP_DECLINED_EVENTS: true,
   SKIP_TENTATIVE_EVENTS: false,
+  SKIP_OOO_EVENTS: true,   
 
   // Tag added to every mirrored/auto-blocked event so 2GcalSync
   // can find and update them on the next run (don't change this)
   GCALSYNC_TAG: "[2GcalSync]",
 
   // ── Focus / deep work blocks ──
-  FOCUS_BLOCKS_ENABLED: true,
+  FOCUS_BLOCKS_ENABLED: false,
   FOCUS_HOURS_PER_DAY:  2,          // hours to reserve per weekday
   FOCUS_PREFERRED_START: 9,         // hour (24h) — tries this first
   FOCUS_PREFERRED_END:   11,        // will search for free slot in this window
@@ -61,7 +62,7 @@ var CONFIG = {
   FOCUS_ON_SECONDARY: true,         // add to work calendar
 
   // ── Lunch block ──
-  LUNCH_BLOCK_ENABLED: true,
+  LUNCH_BLOCK_ENABLED: false,
   LUNCH_START_HOUR:   12,
   LUNCH_START_MINUTE:  0,
   LUNCH_END_HOUR:     13,
@@ -224,6 +225,8 @@ function getFilteredEvents(cal, start, end) {
     if (CONFIG.SKIP_DECLINED_EVENTS && ev.getMyStatus() === CalendarApp.GuestStatus.NO) return false;
     // Skip tentative
     if (CONFIG.SKIP_TENTATIVE_EVENTS && ev.getMyStatus() === CalendarApp.GuestStatus.MAYBE) return false;
+    // Skip out-of-office events
+    if (CONFIG.SKIP_OOO_EVENTS && ev.getTitle && /out.of.office/i.test(ev.getTitle())) return false;
     // Skip events we created (avoid infinite mirroring)
     if (ev.getDescription && ev.getDescription().indexOf(CONFIG.GCALSYNC_TAG) >= 0) return false;
     return true;
